@@ -22,7 +22,7 @@ public abstract class LootRarityMixin {
 
     @Inject(method = "random(Lnet/minecraft/util/RandomSource;FLdev/shadowsoffire/apotheosis/adventure/loot/RarityClamp;)"
             + "Ldev/shadowsoffire/apotheosis/adventure/loot/LootRarity;",
-            at = @At("HEAD"), cancellable = true)
+            at = @At("HEAD"), cancellable = true, remap = false)
     private static void awt$tierBiasedRoll(RandomSource rand, float luck,
                                            @Nullable RarityClamp clamp,
                                            CallbackInfoReturnable<LootRarity> cir) {

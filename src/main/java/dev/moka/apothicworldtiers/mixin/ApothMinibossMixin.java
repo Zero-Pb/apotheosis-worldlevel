@@ -15,12 +15,12 @@ import dev.shadowsoffire.apotheosis.adventure.boss.ApothMiniboss;
 @Mixin(ApothMiniboss.class)
 public abstract class ApothMinibossMixin {
 
-    @Inject(method = "transformMiniboss", at = @At("HEAD"))
+    @Inject(method = "transformMiniboss", remap = false, at = @At("HEAD"))
     private void awt$pushTier(ServerLevelAccessor level, Mob mob, RandomSource random, float luck, CallbackInfo ci) {
         LootTierContext.pushNear(mob.level(), mob);
     }
 
-    @Inject(method = "transformMiniboss", at = @At("RETURN"))
+    @Inject(method = "transformMiniboss", remap = false, at = @At("RETURN"))
     private void awt$popTier(ServerLevelAccessor level, Mob mob, RandomSource random, float luck, CallbackInfo ci) {
         LootTierContext.pop();
     }

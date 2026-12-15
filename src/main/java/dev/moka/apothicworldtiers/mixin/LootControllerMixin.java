@@ -16,12 +16,12 @@ import dev.shadowsoffire.apotheosis.adventure.loot.LootController;
 @Mixin(LootController.class)
 public abstract class LootControllerMixin {
 
-    @Inject(method = "createRandomLootItem", at = @At("HEAD"))
+    @Inject(method = "createRandomLootItem", remap = false, at = @At("HEAD"))
     private static void awt$pushTier(RandomSource rand, LootRarity rarity, Player player, ServerLevelAccessor level, CallbackInfo ci) {
         LootTierContext.pushPlayer(player);
     }
 
-    @Inject(method = "createRandomLootItem", at = @At("RETURN"))
+    @Inject(method = "createRandomLootItem", remap = false, at = @At("RETURN"))
     private static void awt$popTier(RandomSource rand, LootRarity rarity, Player player, ServerLevelAccessor level, CallbackInfo ci) {
         LootTierContext.pop();
     }

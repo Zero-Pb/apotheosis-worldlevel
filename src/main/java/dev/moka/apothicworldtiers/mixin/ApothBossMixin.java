@@ -15,12 +15,12 @@ import dev.shadowsoffire.apotheosis.adventure.boss.ApothBoss;
 @Mixin(ApothBoss.class)
 public abstract class ApothBossMixin {
 
-    @Inject(method = "initBoss", at = @At("HEAD"))
+    @Inject(method = "initBoss", remap = false, at = @At("HEAD"))
     private void awt$pushTier(RandomSource rand, Mob entity, float luck, LootRarity rarity, CallbackInfo ci) {
         LootTierContext.pushNear(entity.level(), entity);
     }
 
-    @Inject(method = "initBoss", at = @At("RETURN"))
+    @Inject(method = "initBoss", remap = false, at = @At("RETURN"))
     private void awt$popTier(RandomSource rand, Mob entity, float luck, LootRarity rarity, CallbackInfo ci) {
         LootTierContext.pop();
     }

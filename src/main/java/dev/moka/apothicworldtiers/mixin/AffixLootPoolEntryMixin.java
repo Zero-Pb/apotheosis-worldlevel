@@ -13,12 +13,12 @@ import dev.shadowsoffire.apotheosis.adventure.loot.AffixLootPoolEntry;
 @Mixin(AffixLootPoolEntry.class)
 public abstract class AffixLootPoolEntryMixin {
 
-    @Inject(method = "createItemStack", at = @At("HEAD"))
+    @Inject(method = "createItemStack(Ljava/util/function/Consumer;Lnet/minecraft/world/level/storage/loot/LootContext;)V", at = @At("HEAD"))
     private void awt$pushTier(java.util.function.Consumer<net.minecraft.world.item.ItemStack> list, LootContext ctx, CallbackInfo ci) {
         LootTierContext.pushContext(ctx);
     }
 
-    @Inject(method = "createItemStack", at = @At("RETURN"))
+    @Inject(method = "createItemStack(Ljava/util/function/Consumer;Lnet/minecraft/world/level/storage/loot/LootContext;)V", at = @At("RETURN"))
     private void awt$popTier(java.util.function.Consumer<net.minecraft.world.item.ItemStack> list, LootContext ctx, CallbackInfo ci) {
         LootTierContext.pop();
     }

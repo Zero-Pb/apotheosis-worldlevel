@@ -23,7 +23,7 @@ public abstract class ApothEnchantmentMenuMixin {
 
     @Inject(method = "gatherStats(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)"
             + "Ldev/shadowsoffire/apotheosis/ench/table/ApothEnchantmentMenu$TableStats;",
-            at = @At("RETURN"), cancellable = true)
+            at = @At("RETURN"), cancellable = true, remap = false)
     private static void awt$capEterna(Level level, BlockPos pos, int itemEnch,
                                       CallbackInfoReturnable<TableStats> cir) {
         if (level.isClientSide || !TierConfig.ENCHANTING_CAP.get()) {

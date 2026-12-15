@@ -15,13 +15,13 @@ import net.minecraft.world.item.trading.MerchantOffer;
 @Mixin(AffixTrade.class)
 public abstract class AffixTradeMixin {
 
-    @Inject(method = "getOffer", at = @At("HEAD"))
+    @Inject(method = "getOffer(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/util/RandomSource;)Lnet/minecraft/world/item/trading/MerchantOffer;", at = @At("HEAD"))
     private void awt$pushTier(Entity trader, RandomSource rand,
                               CallbackInfoReturnable<MerchantOffer> cir) {
         LootTierContext.pushNear(trader.level(), trader);
     }
 
-    @Inject(method = "getOffer", at = @At("RETURN"))
+    @Inject(method = "getOffer(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/util/RandomSource;)Lnet/minecraft/world/item/trading/MerchantOffer;", at = @At("RETURN"))
     private void awt$popTier(Entity trader, RandomSource rand,
                              CallbackInfoReturnable<MerchantOffer> cir) {
         LootTierContext.pop();

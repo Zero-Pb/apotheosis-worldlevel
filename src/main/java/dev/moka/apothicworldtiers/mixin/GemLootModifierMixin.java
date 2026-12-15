@@ -13,12 +13,12 @@ import dev.shadowsoffire.apotheosis.adventure.loot.GemLootModifier;
 @Mixin(GemLootModifier.class)
 public abstract class GemLootModifierMixin {
 
-    @Inject(method = "doApply", at = @At("HEAD"))
+    @Inject(method = "doApply", remap = false, at = @At("HEAD"))
     private void awt$pushTier(it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> generatedLoot, LootContext context, CallbackInfo ci) {
         LootTierContext.pushContext(context);
     }
 
-    @Inject(method = "doApply", at = @At("RETURN"))
+    @Inject(method = "doApply", remap = false, at = @At("RETURN"))
     private void awt$popTier(it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> generatedLoot, LootContext context, CallbackInfo ci) {
         LootTierContext.pop();
     }

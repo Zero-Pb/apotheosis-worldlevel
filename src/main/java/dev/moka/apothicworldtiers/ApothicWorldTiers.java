@@ -30,7 +30,7 @@ public class ApothicWorldTiers {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, TierConfig.SPEC);
 
         modBus.addListener(this::commonSetup);
-        modBus.addListener((net.minecraftforge.event.RegisterCapabilitiesEvent event) ->
+        modBus.addListener((net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent event) ->
                 event.register(TierData.class));
 
         // All other event handlers are annotation-driven (@Mod.EventBusSubscriber).

@@ -82,11 +82,10 @@ public final class TierSpawnEvents {
         if (!player.isCreative()) {
             boss.setTarget(player);
         }
-        if (level.addFreshEntityWithPassengers(boss)) {
-            event.setResult(Event.Result.DENY);
-            BOSS_COOLDOWN_UNTIL.put(dimension,
-                    now + TierConfig.BOSS_SPAWN_COOLDOWN.get());
-        }
+        level.addFreshEntityWithPassengers(boss);
+        event.setResult(Event.Result.DENY);
+        BOSS_COOLDOWN_UNTIL.put(dimension,
+                now + TierConfig.BOSS_SPAWN_COOLDOWN.get());
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

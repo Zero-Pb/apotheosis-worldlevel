@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL=""
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="moka"
+description='''
+Unofficial backport of the World Tier system (added to Apotheosis in 8.x for
+Minecraft 1.21+) to Apotheosis 7.x on Minecraft 1.20.1. Five per-player tiers
+(Haven, Frontier, Ascent, Summit, Pinnacle) scale hostile mobs and bias affix
+loot rarity. Press Ctrl+T to open the tier screen.
+This is an unofficial addon and is not affiliated with Apotheosis.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="apotheosis"
+    mandatory=true
+    versionRange="[7.4,8)"
+    ordering="AFTER"
+    side="BOTH"

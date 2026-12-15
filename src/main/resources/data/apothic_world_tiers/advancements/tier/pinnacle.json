@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:netherite_chestplate"
+    },
+    "title": {
+      "translate": "advancements.apothic_world_tiers.pinnacle.title"
+    },
+    "description": {
+      "translate": "advancements.apothic_world_tiers.pinnacle.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "apothic_world_tiers:tier/summit"
+}

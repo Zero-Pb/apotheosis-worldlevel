@@ -18,5 +18,6 @@
     "AffixTradeMixin"
   ],
   "package": "dev.moka.apothicworldtiers.mixin",
+  "refmap": "apothic_world_tiers.refmap.json",
   "required": true
 }

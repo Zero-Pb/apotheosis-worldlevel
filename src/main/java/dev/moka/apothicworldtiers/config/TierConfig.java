@@ -44,7 +44,7 @@ public final class TierConfig {
     @SuppressWarnings("unchecked")
     private static final ForgeConfigSpec.DoubleValue[] XP_MULT = new ForgeConfigSpec.DoubleValue[TIERS];
     @SuppressWarnings("unchecked")
-    private static final ForgeConfigSpec.DoubleValue[] MAX_ETERNA = new ForgeConfigSpec.IntValue[TIERS];
+    private static final ForgeConfigSpec.DoubleValue[] MAX_ETERNA = new ForgeConfigSpec.DoubleValue[TIERS];
     @SuppressWarnings("unchecked")
     private static final ForgeConfigSpec.ConfigValue<List<? extends Double>>[] RARITY_WEIGHTS =
             new ForgeConfigSpec.ConfigValue[TIERS];

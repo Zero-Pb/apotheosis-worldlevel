@@ -1,7 +1,22 @@
+// MixinGradle must be on the buildscript classpath before the plugins block
+// so the refmap (official -> SRG names) is generated for production jars.
+// Without it, mixins targeting vanilla methods (e.g. createItemStack) would
+// not apply outside the dev environment.
+buildscript {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
 plugins {
     id 'java'
     id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
 }
+
+apply plugin: 'org.spongepowered.mixin'
 
 group = mod_group_id
 version = mod_version
@@ -23,6 +38,8 @@ minecraft {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             mods {
                 apothic_world_tiers {
                     source sourceSets.main
@@ -33,6 +50,8 @@ minecraft {
         server {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             args '--nogui'
             mods {
                 apothic_world_tiers {
@@ -43,6 +62,11 @@ minecraft {
     }
 }
 
+mixin {
+    add sourceSets.main, 'apothic_world_tiers.refmap.json'
+    config 'apothic_world_tiers.mixins.json'
+}
+
 repositories {
     mavenCentral()
     maven {
@@ -50,13 +74,6 @@ repositories {
         url = 'https://maven.shadowsoffire.dev/releases'
         content {
             includeGroup 'dev.shadowsoffire'
-        }
-    }
-    maven {
-        name = 'BlameJared'
-        url = 'https://maven.blamejared.com'
-        content {
-            includeGroup 'vazkii.patchouli'
         }
     }
     maven {
@@ -76,10 +93,12 @@ dependencies {
     implementation fg.deobf("dev.shadowsoffire:Apotheosis:${minecraft_version}-7.4.8")
     implementation fg.deobf("dev.shadowsoffire:Placebo:${minecraft_version}-8.6.2")
     implementation fg.deobf("dev.shadowsoffire:ApothicAttributes:${minecraft_version}-1.3.5")
-    implementation fg.deobf("vazkii.patchouli:Patchouli:${minecraft_version}-81-FORGE")
+    // Patchouli is required by Apotheosis at runtime but is not referenced by
+    // this mod's code, so it is not a compile dependency.
 
     // Mixin annotations only; the Mixin runtime is provided by Forge.
     compileOnly 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }
 

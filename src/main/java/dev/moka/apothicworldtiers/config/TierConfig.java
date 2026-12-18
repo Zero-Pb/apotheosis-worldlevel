@@ -15,6 +15,7 @@ public final class TierConfig {
 
     public static final ForgeConfigSpec.BooleanValue MOB_SCALING;
     public static final ForgeConfigSpec.BooleanValue LOOT_ADJUSTMENT;
+    public static final ForgeConfigSpec.BooleanValue DIMENSION_RULES;
     public static final ForgeConfigSpec.BooleanValue ENCHANTING_CAP;
     public static final ForgeConfigSpec.BooleanValue ALLOW_MANUAL_SWITCHING;
     public static final ForgeConfigSpec.BooleanValue REQUIRE_BOSS_KILL;
@@ -86,8 +87,14 @@ public final class TierConfig {
                 .comment("Scale hostile mob attributes by the tier of the nearest player at spawn time.")
                 .define("mobScaling", true);
         LOOT_ADJUSTMENT = builder
-                .comment("Bias affix item rarity rolls by world tier (combined with Apotheosis' dimension rules).")
+                .comment("Bias affix item rarity rolls by world tier. How this combines with Apotheosis' dimension-based rarity limits is controlled by dimensionRules below. If false and dimensionRules is true, rarity rolls are entirely Apotheosis' original behaviour.")
                 .define("lootAdjustment", true);
+        DIMENSION_RULES = builder
+                .comment("Apply Apotheosis' dimension-based rarity limits (the per-dimension rarity clamp) on top of world tiers.",
+                        "true (default): dimension limits and the tier window are combined, as before. expandRarityCap controls whether a high tier may raise the maximum above the dimension limit.",
+                        "false: dimension limits are ignored and rarity is rolled from the world tier window only (lootAdjustment=true), or with Apotheosis' original weights and no clamp at all (lootAdjustment=false). Note the clamp also carries explicit loot-entry limits, which are ignored too since they cannot be told apart from dimension limits.",
+                        "Only rolls with a player tier context are affected; context-free rolls keep Apotheosis' original behaviour either way.")
+                .define("dimensionRules", true);
         ENCHANTING_CAP = builder
                 .comment("Cap enchanting Eterna by world tier (30/45/60/75/100 by default).")
                 .define("enchantingCap", true);
@@ -107,7 +114,7 @@ public final class TierConfig {
                 .comment("Fraction of the tier scaling applied to boss-like entities (Apotheosis bosses or 100+ base health). 1.0 = full scaling.")
                 .defineInRange("bossScalingFactor", 0.5, 0.0, 1.0);
         EXPAND_RARITY_CAP = builder
-                .comment("Allow a high world tier to raise the maximum affix rarity above Apotheosis' dimension/entry limits. If false, tiers only bias rolls within the original limits.")
+                .comment("Only used when dimensionRules=true. Allow a high world tier to raise the maximum affix rarity above Apotheosis' dimension/entry limits. If false, tiers only bias rolls within the original limits.")
                 .define("expandRarityCap", true);
         BOSS_SPAWN_COOLDOWN = builder
                 .comment("Cooldown in ticks between extra tier-driven Apotheosis boss spawns, per dimension.")

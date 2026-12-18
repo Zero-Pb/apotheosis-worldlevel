@@ -7,20 +7,36 @@ import net.minecraft.ChatFormatting;
  * (Minecraft 1.21+) for use on Apotheosis 7.x (Minecraft 1.20.1).
  */
 public enum WorldTier {
-    HAVEN("haven", ChatFormatting.GREEN, 30),
-    FRONTIER("frontier", ChatFormatting.AQUA, 45),
-    ASCENT("ascent", ChatFormatting.BLUE, 60),
-    SUMMIT("summit", ChatFormatting.LIGHT_PURPLE, 75),
-    PINNACLE("pinnacle", ChatFormatting.GOLD, 100);
+    HAVEN("haven", ChatFormatting.GREEN, 30, null),
+    FRONTIER("frontier", ChatFormatting.AQUA, 45, AffixRarity.COMMON),
+    ASCENT("ascent", ChatFormatting.BLUE, 60, AffixRarity.UNCOMMON),
+    SUMMIT("summit", ChatFormatting.LIGHT_PURPLE, 75, AffixRarity.RARE),
+    PINNACLE("pinnacle", ChatFormatting.GOLD, 100, AffixRarity.EPIC);
 
     private final String id;
     private final ChatFormatting color;
     private final int defaultMaxEnchantLevel;
+    private final AffixRarity requiredRarity;
 
-    WorldTier(String id, ChatFormatting color, int defaultMaxEnchantLevel) {
+    WorldTier(String id, ChatFormatting color, int defaultMaxEnchantLevel,
+              AffixRarity requiredRarity) {
         this.id = id;
         this.color = color;
         this.defaultMaxEnchantLevel = defaultMaxEnchantLevel;
+        this.requiredRarity = requiredRarity;
+    }
+
+    /**
+     * Minimum affix rarity each gear slot must have been equipped at once to
+     * unlock this tier, mirroring Apotheosis 8.x. {@code null} for Haven.
+     */
+    public AffixRarity requiredRarity() {
+        return requiredRarity;
+    }
+
+    /** Previous tier in the progression, or {@code null} for Haven. */
+    public WorldTier previous() {
+        return ordinal() == 0 ? null : values()[ordinal() - 1];
     }
 
     public String id() {

@@ -12,12 +12,18 @@ import net.minecraft.util.RandomSource;
 /**
  * Tier-biased rarity roll used by the {@code LootRarity.random} mixin.
  *
- * <p>The original clamp (dimension rules or an explicit loot-entry limit) and
- * the tier's rarity window are combined: the minimum is the higher of the two
- * minimums, and the maximum is the higher of the two maximums when
- * {@code expandRarityCap} is enabled. Within the resulting window, rarities
- * are picked by the tier's configured weights, with luck favouring higher
- * rarities.</p>
+ * <p>With {@code dimensionRules} enabled (default), the original clamp
+ * (dimension rules or an explicit loot-entry limit) and the tier's rarity
+ * window are combined: the minimum is the higher of the two minimums, and
+ * the maximum is the higher of the two maximums when
+ * {@code expandRarityCap} is enabled. With {@code dimensionRules} disabled,
+ * the clamp is ignored and only the tier window applies. Within the
+ * resulting window, rarities are picked by the tier's configured weights,
+ * with luck favouring higher rarities.</p>
+ *
+ * <p>With {@code lootAdjustment} disabled but {@code dimensionRules} also
+ * disabled, the original Apotheosis roll runs with no clamp, so dimension
+ * limits are removed without adding tier bias.</p>
  *
  * @return the rolled rarity, or {@code null} to keep Apotheosis' original roll
  */
@@ -26,14 +32,32 @@ public final class TierLootRoller {
     private TierLootRoller() {
     }
 
+    /** Guards the re-entrant original roll used when dimension rules are off. */
+    private static final ThreadLocal<Boolean> BYPASS = ThreadLocal.withInitial(() -> false);
+
     @Nullable
     public static LootRarity roll(RandomSource rand, float luck, @Nullable RarityClamp clamp) {
-        if (!TierConfig.LOOT_ADJUSTMENT.get()) {
+        if (BYPASS.get()) {
             return null;
         }
         WorldTier tier = LootTierContext.current();
         if (tier == null) {
             return null;
+        }
+        boolean dimensionRules = TierConfig.DIMENSION_RULES.get();
+        if (!TierConfig.LOOT_ADJUSTMENT.get()) {
+            if (dimensionRules) {
+                return null;
+            }
+            // No tier bias, but dimension limits are off: run Apotheosis'
+            // original roll with the clamp dropped. BYPASS stops the mixin
+            // from intercepting this inner call again.
+            BYPASS.set(true);
+            try {
+                return LootRarity.random(rand, luck, null);
+            } finally {
+                BYPASS.set(false);
+            }
         }
 
         int rarityCount = RarityRegistry.INSTANCE.getOrderedRarities().size();
@@ -56,10 +80,18 @@ public final class TierLootRoller {
         int tierMin = Math.min(TierConfig.minRarity(tier), maxOrdinal);
         int tierMax = Math.min(TierConfig.maxRarity(tier), maxOrdinal);
 
-        int effectiveMax = TierConfig.EXPAND_RARITY_CAP.get()
-                ? Math.max(clampMax, tierMax)
-                : clampMax;
-        int effectiveMin = Math.max(clampMin, tierMin);
+        int effectiveMax;
+        int effectiveMin;
+        if (dimensionRules) {
+            effectiveMax = TierConfig.EXPAND_RARITY_CAP.get()
+                    ? Math.max(clampMax, tierMax)
+                    : clampMax;
+            effectiveMin = Math.max(clampMin, tierMin);
+        } else {
+            // Dimension (and explicit entry) limits ignored: tier window only.
+            effectiveMax = tierMax;
+            effectiveMin = tierMin;
+        }
         if (effectiveMin > effectiveMax) {
             effectiveMin = effectiveMax;
         }

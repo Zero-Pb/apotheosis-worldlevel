@@ -55,8 +55,16 @@ public final class TierManager {
             xp[i] = (float) TierConfig.xpMult(tier);
             eterna[i] = (float) TierConfig.maxEterna(tier);
         }
+        int progressFlags = (data.obtainedAffixItem() ? SyncTierPacket.FLAG_OBTAINED_AFFIX : 0)
+                | (data.killedApothBoss() ? SyncTierPacket.FLAG_KILLED_BOSS : 0)
+                | (data.killedWither() ? SyncTierPacket.FLAG_KILLED_WITHER : 0)
+                | (data.killedDragon() ? SyncTierPacket.FLAG_KILLED_DRAGON : 0);
+        int requireFlags = (TierConfig.REQUIRE_BOSS_KILL.get() ? SyncTierPacket.FLAG_KILLED_BOSS : 0)
+                | (TierConfig.REQUIRE_WITHER_KILL.get() ? SyncTierPacket.FLAG_KILLED_WITHER : 0)
+                | (TierConfig.REQUIRE_DRAGON_KILL.get() ? SyncTierPacket.FLAG_KILLED_DRAGON : 0);
         ModNetwork.sendToClient(player, new SyncTierPacket(
-                data.current().ordinal(), data.unlockedMask(), health, damage, luck, xp, eterna));
+                data.current().ordinal(), data.unlockedMask(), health, damage, luck, xp, eterna,
+                data.bestEquippedRarityCopy(), progressFlags, requireFlags));
     }
 
     /** Applies the luck bonus for the player's current tier. Idempotent. */
@@ -135,38 +143,67 @@ public final class TierManager {
     }
 
     /**
-     * Re-checks unlock conditions against the player's equipment and kill flags.
+     * Records the player's currently equipped affix gear into the per-slot
+     * unlock progress, then re-checks unlock conditions. Like the
+     * advancement criteria in Apotheosis 8.x, each slot only has to be
+     * equipped once at the required rarity; progress is kept permanently,
+     * so pieces never need to be worn as a simultaneous full set.
      * Called periodically and after relevant kills. Safe to call often.
      */
     public static void evaluateUnlocks(ServerPlayer player) {
         TierData data = TierCapability.getOrDefault(player);
+        boolean progressChanged = recordEquippedGear(player, data);
 
         if (!data.obtainedAffixItem() && hasAnyAffixItem(player)) {
             data.setObtainedAffixItem(true);
             awardAdvancement(player, WorldTier.HAVEN);
-            sync(player);
+            progressChanged = true;
         }
 
         // Sequential progression: a tier can only unlock after the previous one.
-        if (data.isUnlocked(WorldTier.HAVEN)
-                && fullSetAtLeast(player, AffixRarity.COMMON)) {
-            unlock(player, WorldTier.FRONTIER, true);
+        for (WorldTier tier : WorldTier.values()) {
+            WorldTier previous = tier.previous();
+            if (previous == null || data.isUnlocked(tier) || !data.isUnlocked(previous)) {
+                continue;
+            }
+            if (data.hasFullSetAtLeast(tier.requiredRarity())
+                    && killRequirementMet(data, tier)) {
+                unlock(player, tier, true);
+            }
         }
-        if (data.isUnlocked(WorldTier.FRONTIER)
-                && fullSetAtLeast(player, AffixRarity.UNCOMMON)
-                && (!TierConfig.REQUIRE_BOSS_KILL.get() || data.killedApothBoss())) {
-            unlock(player, WorldTier.ASCENT, true);
+
+        if (progressChanged) {
+            sync(player);
         }
-        if (data.isUnlocked(WorldTier.ASCENT)
-                && fullSetAtLeast(player, AffixRarity.RARE)
-                && (!TierConfig.REQUIRE_WITHER_KILL.get() || data.killedWither())) {
-            unlock(player, WorldTier.SUMMIT, true);
-        }
-        if (data.isUnlocked(WorldTier.SUMMIT)
-                && fullSetAtLeast(player, AffixRarity.EPIC)
-                && (!TierConfig.REQUIRE_DRAGON_KILL.get() || data.killedDragon())) {
-            unlock(player, WorldTier.PINNACLE, true);
-        }
+    }
+
+    private static boolean killRequirementMet(TierData data, WorldTier tier) {
+        return switch (tier) {
+            case ASCENT -> !TierConfig.REQUIRE_BOSS_KILL.get() || data.killedApothBoss();
+            case SUMMIT -> !TierConfig.REQUIRE_WITHER_KILL.get() || data.killedWither();
+            case PINNACLE -> !TierConfig.REQUIRE_DRAGON_KILL.get() || data.killedDragon();
+            default -> true;
+        };
+    }
+
+    /** @return true if any slot's recorded best rarity advanced. */
+    private static boolean recordEquippedGear(Player player, TierData data) {
+        boolean changed = false;
+        changed |= data.recordEquipped(TierData.SLOT_HEAD,
+                AffixRarity.of(player.getItemBySlot(EquipmentSlot.HEAD)));
+        changed |= data.recordEquipped(TierData.SLOT_CHEST,
+                AffixRarity.of(player.getItemBySlot(EquipmentSlot.CHEST)));
+        changed |= data.recordEquipped(TierData.SLOT_LEGS,
+                AffixRarity.of(player.getItemBySlot(EquipmentSlot.LEGS)));
+        changed |= data.recordEquipped(TierData.SLOT_FEET,
+                AffixRarity.of(player.getItemBySlot(EquipmentSlot.FEET)));
+        // Weapon slot: an affix item held in either hand, as in Apotheosis 8.x.
+        AffixRarity main = AffixRarity.of(player.getMainHandItem());
+        AffixRarity off = AffixRarity.of(player.getOffhandItem());
+        AffixRarity weapon = main == null ? off
+                : off == null || main.ordinal() >= off.ordinal() ? main : off;
+        changed |= data.recordEquipped(TierData.SLOT_WEAPON, weapon);
+        return changed;
     }
 
     private static boolean hasAnyAffixItem(Player player) {
@@ -181,21 +218,5 @@ public final class TierManager {
             }
         }
         return false;
-    }
-
-    /** All four armor pieces plus a weapon in either hand, each at least the given rarity. */
-    public static boolean fullSetAtLeast(Player player, AffixRarity minimum) {
-        EquipmentSlot[] armor = {
-                EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        for (EquipmentSlot slot : armor) {
-            AffixRarity rarity = AffixRarity.of(player.getItemBySlot(slot));
-            if (rarity == null || !rarity.atLeast(minimum)) {
-                return false;
-            }
-        }
-        AffixRarity main = AffixRarity.of(player.getMainHandItem());
-        AffixRarity off = AffixRarity.of(player.getOffhandItem());
-        return (main != null && main.atLeast(minimum))
-                || (off != null && off.atLeast(minimum));
     }
 }

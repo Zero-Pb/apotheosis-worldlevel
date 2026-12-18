@@ -10,7 +10,9 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
 
-    private static final String PROTOCOL = "1";
+    // Bumped to "2" when SyncTierPacket gained unlock-progress fields;
+    // client and server must run the same build.
+    private static final String PROTOCOL = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ApothicWorldTiers.MOD_ID, "main"),
